@@ -6,10 +6,12 @@ on:
     paths:
       - '**/skills/*/SKILL.md'
       - '**/skills/*/quiz.yaml'
+      - '.github/workflows/skill-ci.yml'
   pull_request:
     paths:
       - '**/skills/*/SKILL.md'
       - '**/skills/*/quiz.yaml'
+      - '.github/workflows/skill-ci.yml'
 
 permissions:
   contents: read
@@ -30,11 +32,16 @@ jobs:
       - name: Find skill directories to test
         id: find-skills
         run: |
+          CHANGED=""
           if [ "${{ github.event_name }}" == "pull_request" ]; then
-            DIRS=$(git diff --name-only "origin/${{ github.base_ref }}" HEAD \
-              | grep -E '.*/skills/.*/SKILL\.md|.*/skills/.*/quiz\.yaml' \
+            CHANGED=$(git diff --name-only "origin/${{ github.base_ref }}" HEAD)
+          fi
+          if [ -n "$CHANGED" ] && ! grep -qx '.github/workflows/skill-ci.yml' <<< "$CHANGED"; then
+            # PR that only touches skills: test just the changed ones.
+            DIRS=$(grep -E '.*/skills/.*/SKILL\.md|.*/skills/.*/quiz\.yaml' <<< "$CHANGED" \
               | sed 's|/[^/]*$||' | sort -u)
           else
+            # Push to master, or a PR that changes this workflow: test every skill.
             DIRS=$(find . -path '*/skills/*/SKILL.md' | sed 's|/SKILL\.md$||' | sort -u)
           fi
           echo "dirs<<EOF" >> "$GITHUB_OUTPUT"
