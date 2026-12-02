@@ -33,8 +33,7 @@
       "skills": [
         "./pytorch-compile",
         "./pytorch-dataloader",
-        "./pytorch-profiler",
-        "./pytorch-profiler-full"
+        "./pytorch-profiler"
       ]
     }
   ]
